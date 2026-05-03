@@ -30,7 +30,7 @@ export default async function AdminPage({
 
   return (
     <div>
-      <Suspense>
+      <Suspense fallback={null}>
         <TabBar />
       </Suspense>
 
