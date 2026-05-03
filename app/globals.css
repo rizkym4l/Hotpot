@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #0C0604;
+  --color-dark: #160906;
+  --color-surface: #1E0E0A;
+  --color-card: #261208;
+  --color-red: #E41E2B;
+  --color-red-dark: #A81520;
+  --color-off-white: #F7EEE9;
+  --color-muted: rgba(247, 238, 233, 0.48);
+  --color-border-red: rgba(228, 30, 43, 0.18);
+
+  --font-display: var(--font-display-loaded), Impact, sans-serif;
+  --font-sans: var(--font-sans-loaded), "Helvetica Neue", sans-serif;
+  --font-serif-zh: var(--font-serif-zh-loaded), serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-off-white);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.65;
+  overflow-x: hidden;
+  cursor: none;
 }
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  background-repeat: repeat;
+}
+
+@media (hover: none), (pointer: coarse) {
+  body { cursor: auto; }
+}
+
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.8s, transform 0.8s; }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+html[data-lang="en"] .zh-only { display: none !important; }
+html[data-lang="zh"] .en-only { display: none !important; }
+
+@keyframes glow-pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1.1; } }
+@keyframes scroll-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@keyframes fade-in-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
