@@ -1,7 +1,7 @@
 // app/admin/_components/gallery-editor.tsx
 "use client";
 
-import { useState, useTransition, useRef } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import Image from "next/image";
 import {
   saveGalleryList, uploadGalleryImage, deleteGalleryImage,
@@ -14,8 +14,14 @@ export function GalleryEditor({ initial }: { initial: GalleryImage[] }) {
   const [saved, setSaved] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
-  const flash = () => { setSaved(true); setTimeout(() => setSaved(false), 2000); };
+  const flash = () => {
+    setSaved(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setSaved(false), 2000);
+  };
 
   const handleAltChange = (index: number, alt: string) => {
     setImages((prev) => prev.map((img, i) => (i === index ? { ...img, alt } : img)));
@@ -32,12 +38,19 @@ export function GalleryEditor({ initial }: { initial: GalleryImage[] }) {
     const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
     setUploading(true);
-    for (const file of files) {
-      const fd = new FormData();
-      fd.append("file", file);
-      await uploadGalleryImage(fd);
+    try {
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append("file", file);
+        await uploadGalleryImage(fd);
+      }
+      window.location.reload();
+    } catch (err) {
+      console.error(err);
+      alert(`Upload failed: ${err instanceof Error ? err.message : "unknown error"}`);
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
-    window.location.reload();
   };
 
   const handleDelete = (src: string) => {

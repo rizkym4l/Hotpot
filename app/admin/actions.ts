@@ -1,8 +1,8 @@
 // app/admin/actions.ts
 "use server";
 
-import { writeFile, readFile, unlink } from "fs/promises";
-import { join } from "path";
+import { writeFile, readFile, unlink, access } from "fs/promises";
+import path, { join } from "path";
 import { revalidatePath } from "next/cache";
 
 const CONTENT = join(process.cwd(), "content");
@@ -78,12 +78,27 @@ export async function saveGalleryList(images: GalleryImage[]) {
 }
 
 export async function uploadGalleryImage(formData: FormData) {
-  const file = formData.get("file") as File;
-  if (!file || file.size === 0) throw new Error("No file provided");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) throw new Error("No file provided");
+
+  const rawExt = path.extname(file.name).toLowerCase();
+  const ALLOWED_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"]);
+  if (!ALLOWED_EXT.has(rawExt)) throw new Error("Unsupported file type");
+
+  const base = (path.basename(file.name, rawExt).replace(/[^a-zA-Z0-9_-]/g, "_").replace(/^_+/, "") || "image").slice(0, 80);
+  let filename = `${base}${rawExt}`;
+  let n = 1;
+  while (true) {
+    try {
+      await access(join(GALLERY_DIR, filename));
+      filename = `${base}-${n++}${rawExt}`;
+    } catch {
+      break;
+    }
+  }
 
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
-  const filename = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
   await writeFile(join(GALLERY_DIR, filename), buffer);
 
@@ -103,8 +118,12 @@ export async function deleteGalleryImage(src: string) {
   await writeFile(join(CONTENT, "gallery.json"), JSON.stringify(data, null, 2));
 
   const filename = src.replace(/^\/gallery\//, "");
+  const target = join(GALLERY_DIR, filename);
+  if (!target.startsWith(GALLERY_DIR + path.sep) && target !== GALLERY_DIR) {
+    throw new Error("Invalid path");
+  }
   try {
-    await unlink(join(GALLERY_DIR, filename));
+    await unlink(target);
   } catch {
     // file may already be gone
   }

@@ -1,7 +1,7 @@
 // app/admin/_components/menu-editor.tsx
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect, useRef } from "react";
 import {
   saveBroths, saveProteins, saveSpecials,
   type BrothItem, type ProteinItem, type SpecialItem,
@@ -22,8 +22,14 @@ export function MenuEditor({ broths: initBroths, proteins: initProteins, special
   const [specials, setSpecials] = useState(initSpecials);
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
-  const flash = () => { setSaved(true); setTimeout(() => setSaved(false), 2000); };
+  const flash = () => {
+    setSaved(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setSaved(false), 2000);
+  };
 
   const handleSave = () => {
     startTransition(async () => {

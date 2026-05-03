@@ -1,7 +1,7 @@
 // app/admin/_components/contact-editor.tsx
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect, useRef } from "react";
 import { saveContact, type ContactData } from "../actions";
 
 const FIELDS: { key: keyof ContactData; label: string; multi?: boolean }[] = [
@@ -24,6 +24,8 @@ export function ContactEditor({ initial }: { initial: ContactData }) {
   const [data, setData] = useState(initial);
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
   const set =
     (key: keyof ContactData) =>
@@ -34,7 +36,8 @@ export function ContactEditor({ initial }: { initial: ContactData }) {
     startTransition(async () => {
       await saveContact(data);
       setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setSaved(false), 2000);
     });
   };
 
