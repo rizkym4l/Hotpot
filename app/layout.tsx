@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit, Big_Shoulders_Display, Noto_Serif_SC } from "next/font/google";
+import { Outfit, Big_Shoulders, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -9,7 +9,7 @@ const outfit = Outfit({
   display: "swap",
 });
 
-const display = Big_Shoulders_Display({
+const display = Big_Shoulders({
   subsets: ["latin"],
   weight: ["700", "800", "900"],
   variable: "--font-display-loaded",
